@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#0b57d0" />
+    <!-- Fields for search engines. The SEO routine keeps these up to date: routines/seo.md -->
+    <title>SectionDraw: construction detail drawing tool for architects</title>
+    <meta name="description" content="SectionDraw is a drawing tool for architects, in your browser. Draw a construction detail or wall section with materials and labels, and print it to scale." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://sectiondraw.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SectionDraw" />
+    <meta property="og:url" content="https://sectiondraw.com/" />
+    <meta property="og:title" content="SectionDraw: draw construction details everyone can read" />
+    <meta property="og:description" content="A drawing tool for architects, in your browser. Draw a clear construction detail or wall section and print it to scale." />
+    <meta property="og:image" content="https://sectiondraw.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="675" />
+    <meta property="og:image:alt" content="SectionDraw. Construction details everyone can read." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "SectionDraw",
+        "alternateName": ["Section Draw", "sectiondraw.com"],
+        "url": "https://sectiondraw.com/"
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "SectionDraw",
+        "url": "https://sectiondraw.com/",
+        "image": "https://sectiondraw.com/og-image.png",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "Web browser",
+        "inLanguage": ["en", "nl"],
+        "audience": { "@type": "Audience", "audienceType": "Architects and architectural technologists" },
+        "description": "A drawing tool for architects, in the browser. Draw a clear construction detail or wall section with materials and labels, and print it to scale."
+      }
+    </script>
+    <script>
+      // Someone who logged in here before goes straight on to the app, without a flash of this page. ?start shows it anyway.
+      try { if (localStorage.getItem('sectiondraw.access') && !new URLSearchParams(location.search).has('start')) document.documentElement.classList.add('opening') } catch { /* private window */ }
+    </script>
+    <style id="gate-style">
+  :root { color-scheme: light; --blue: #0b57d0; --blue-dark: #0846a8; --ink: #17202a; --soft: #55606c; --edge: #7f8994; --hair: #d9dde2; --draw: clamp(14rem, min(54dvh, 100dvh - 17rem), 34rem); }
+  * { box-sizing: border-box; }
+  /* One screen. Only a very low window, or strong zoom, scrolls, so nothing gets cut off. */
+  body { margin: 0; background: #fff; }
+  #root:empty, .opening #gate { display: none; }
+  #gate { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr auto auto; background: #fff; color: var(--ink); font: .9375rem/1.5 "Avenir Next", Avenir, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  button, input { font: inherit; }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: .25rem; }
+
+  header { display: flex; align-items: center; gap: 1.25rem; padding: .75rem 2rem; }
+  .brand { display: flex; align-items: center; gap: .5rem; margin-right: auto; font-weight: 600; font-size: 1rem; color: var(--blue); }
+  .brand img { width: 1.5rem; height: 1.5rem; }
+  .plain { white-space: nowrap; min-height: 2.25rem; padding: 0 .25rem; background: none; border: 0; color: var(--ink); cursor: pointer; }
+  .plain:hover { color: var(--blue); text-decoration: underline; text-underline-offset: .25em; }
+  .second { min-height: 2.5rem; padding: .375rem 1rem; background: #fff; color: var(--blue); border: 1px solid var(--blue); border-radius: .375rem; font-weight: 600; cursor: pointer; }
+  .second:hover { background: #eef4fd; }
+  .actions { display: flex; flex-wrap: wrap; gap: .625rem; }
+  .login { min-height: 2.25rem; padding: .25rem .875rem; }
+  .under { margin: .75rem 0 0; font-size: .875rem; color: var(--soft); }
+  .under button { min-height: 1.5rem; padding: 0 .125rem; background: none; border: 0; color: var(--blue); font-weight: 600; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+  .short { display: none; }
+  .main { min-height: 2.5rem; padding: .375rem 1.125rem; background: var(--blue); color: #fff; border: 0; border-radius: .375rem; font-weight: 600; cursor: pointer; }
+  .main:hover { background: var(--blue-dark); }
+
+  .hero { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: clamp(2.5rem, 8vw, 8rem); padding: .5rem 2rem; }
+  .text { max-width: 21rem; }
+  h1 { margin: 0 0 .75rem; font-size: 2rem; line-height: 1.15; font-weight: 600; letter-spacing: -.01em; color: var(--blue); text-wrap: balance; }
+  .lead { margin: 0 0 1.5rem; font-size: 1rem; }
+
+  .detail { display: flex; align-items: center; gap: 1.5rem; margin: 0; }
+  .drawing { position: relative; flex: none; height: var(--draw); aspect-ratio: 1245 / 1826; }
+  .drawing img { display: block; width: 100%; height: 100%; }
+  .ring { position: absolute; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; margin: -.625rem 0 0 -.625rem; border-radius: 50%; background: #fff; font-size: .8125rem; line-height: 1; font-weight: 600; transition: background-color .15s, color .15s; pointer-events: none; }
+  .ring.on { background: var(--blue); color: #fff; }
+  .key { list-style: none; width: 12rem; margin: 0; padding: 0; font-size: .875rem; line-height: 1.4; }
+  .key li { display: grid; grid-template-columns: 1.25rem 1fr; padding: .3125rem 0; }
+  .key b { font-weight: 600; }
+  .key .on { color: var(--blue); }
+  .key .on b { text-decoration: underline; text-underline-offset: .2em; }
+  .dim { position: absolute; transform: translate(-50%, -50%); padding: 0 .125rem; background: #fff; font-size: .75rem; line-height: 1; pointer-events: none; }
+
+  .can { display: grid; grid-template-columns: repeat(3, minmax(0, 20rem)); justify-content: center; gap: 1.5rem; margin: 0; padding: .5rem 2rem; list-style: none; }
+  .can button { display: flex; align-items: center; gap: .875rem; width: 100%; padding: 0; text-align: left; background: none; border: 0; color: inherit; cursor: pointer; }
+  .can button:hover b, .can button:focus-visible b { color: var(--blue); text-decoration: underline; text-underline-offset: .2em; }
+  .can button b::after { content: " ›"; color: var(--blue); }
+  .can li { display: flex; align-items: center; gap: .875rem; font-size: .875rem; line-height: 1.4; color: var(--soft); }
+  .can i { flex: none; width: 6rem; aspect-ratio: 4 / 3; border: 1px solid var(--hair); background: #fff no-repeat; }
+  .can span span { display: block; white-space: nowrap; }
+  .can b { display: block; font-size: .875rem; white-space: nowrap; font-weight: 600; color: var(--ink); }
+  .can .trace { background-image: url(/start/onderlegger.svg) !important; background-size: cover !important; background-position: center !important; }
+  .can .window { background-image: url(/start/detail.png) !important; background-size: 210% auto !important; background-position: 28% 93% !important; }
+  .can .sheet { background-image: url(/start/blad.png) !important; background-size: 94% auto !important; background-position: center !important; }
+
+  .cut { display: flex; align-items: center; padding-block: 1rem 1.25rem; }
+  .cut::before, .cut::after { content: ""; flex: 1; height: 1px; background: repeating-linear-gradient(90deg, var(--blue) 0 22px, transparent 22px 27px, var(--blue) 27px 29px, transparent 29px 34px); }
+  .cut img { width: 1.5rem; height: 1.5rem; margin-inline: .5rem; }
+
+  dialog { width: min(21rem, 100% - 2rem); padding: 1.5rem; border: 1px solid var(--hair); border-radius: .5rem; color: inherit; box-shadow: 0 1rem 3rem rgb(23 32 42 / .18); }
+  dialog::backdrop { background: rgb(23 32 42 / .4); }
+  dialog h2:focus { outline: none; }
+  dialog h2 { margin: 0 0 .375rem; font-size: 1.1875rem; font-weight: 600; line-height: 1.25; color: var(--blue); }
+  dialog p { margin: 0 0 1rem; color: var(--soft); }
+  dialog label { display: block; margin-bottom: .25rem; font-weight: 600; }
+  dialog input { width: 100%; min-height: 2.5rem; padding: .375rem .625rem; font-size: 1rem; border: 1px solid var(--edge); border-radius: .375rem; }
+  dialog .main { width: 100%; margin-top: .75rem; }
+  dialog .hint, dialog .error { margin: .25rem 0 0; font-size: .875rem; }
+  dialog .error { color: #b3261e; }
+  dialog .error:empty { display: none; }
+  dialog input[aria-invalid=true] { border: 2px solid #b3261e; }
+  dialog .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; margin-top: .5rem; }
+  dialog .row .plain { padding: 0; color: var(--blue); }
+
+  #features { width: min(62rem, 100% - 2rem); height: min(40rem, 100dvh - 2rem); max-height: none; padding: 1.25rem 1.5rem; }
+  #features[open] { display: flex; flex-direction: column; }
+  #features header { padding: 0; }
+  #features header h2 { margin: 0 auto 0 0; }
+  #features header h2:focus { outline: none; }
+  .split { flex: 1; min-height: 0; display: grid; grid-template-columns: 16.5rem minmax(0, 1fr); gap: 1.75rem; margin: .75rem 0 1rem; }
+  .groups { overflow-y: auto; }
+  .groups section + section { margin-top: .875rem; }
+  .groups h3 { margin: 0 0 .25rem; padding-bottom: .25rem; border-bottom: 1px solid var(--blue); font-size: .875rem; font-weight: 600; color: var(--blue); }
+  .groups ul { margin: 0; padding: 0; list-style: none; }
+  .groups button { width: 100%; padding: .375rem .5rem; font-size: .875rem; white-space: nowrap; text-align: left; line-height: 1.35; background: none; border: 0; border-left: 3px solid transparent; color: inherit; cursor: pointer; }
+  .groups button:focus-visible { outline-offset: -2px; }
+  .groups button:hover { background: #f3f6fa; }
+  .groups [aria-current] { background: #eef4fd; border-left-color: var(--blue); font-weight: 600; }
+  .try { min-width: 0; min-height: 0; display: flex; flex-direction: column; margin: -.25rem; padding: .25rem; overflow-y: auto; }
+  .try h3 { margin: 0 0 .125rem; font-size: 1.0625rem; font-weight: 600; }
+  .try > p { margin: 0 0 .75rem; font-size: .875rem; }
+  #back { display: none; }
+  .demo { flex: 1 0 auto; display: flex; flex-direction: column; gap: .625rem; }
+  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; }
+  .tools > div { display: contents; }
+  .tools label { margin: 0; }
+  .tools fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+  .tools legend { float: left; margin-right: .375rem; padding: 0; font-weight: 600; }
+  .tools fieldset label { position: relative; font-weight: 400; }
+  .tools fieldset input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+  .tools fieldset span { display: block; padding: .25rem .625rem; border: 1px solid var(--edge); border-radius: .375rem; font-size: .875rem; }
+  .tools fieldset input:hover + span { border-color: var(--blue); }
+  .tools fieldset input:checked + span { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .tools fieldset input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .tools input[type=range] { flex: 1; min-width: 10rem; min-height: 1.75rem; padding: 0; accent-color: var(--blue); }
+  .tools input[type=number] { width: 6rem; }
+  .tools input[aria-invalid=true] { border: 2px solid #b3261e; }
+  .tools .field { display: flex; align-items: center; gap: .5rem; }
+  .tools .field input { width: 9rem; }
+  .tools .tick { display: flex; align-items: center; gap: .5rem; font-weight: 400; cursor: pointer; }
+  .tools .tick input { width: 1.125rem; min-height: 0; height: 1.125rem; margin: 0; accent-color: var(--blue); }
+  .picture { flex: 1 1 10rem; min-height: 10rem; display: flex; flex-direction: column; gap: .5rem; padding: .5rem; border: 1px solid var(--hair); }
+  .picture svg { flex: 1; width: 100%; min-height: 0; }
+  .print .picture, .block .picture { background: #eef0f2; }
+  .block .picture { padding: 0; overflow: hidden; }
+  .block .picture svg { overflow: visible; }
+  .check .picture { flex-direction: row; }
+  .check .picture svg + svg { flex: 0 0 34%; border-left: 1px solid var(--hair); padding-left: .5rem; }
+  .moves { transition: transform .2s; }
+  #features .result { margin: 0; min-height: 1.5rem; color: var(--ink); }
+  #features .findings { min-height: 6rem; font-size: .875rem; }
+  #features .findings p { margin: .125rem 0 0; color: var(--ink); }
+
+  @media (max-width: 68rem) { .can { gap: 1rem; padding-inline: 1.25rem; } .can li, .can button { gap: .625rem; } }
+
+  /* Narrow and upright: text above, drawing in the space that is left. */
+  @media (max-width: 56rem) and (orientation: portrait) {
+    :root { --draw: clamp(12rem, calc(100dvh - 34rem), 34rem); }
+    .hero { grid-template-columns: auto; justify-content: stretch; align-content: space-evenly; gap: 1.25rem; }
+    .text { max-width: 26rem; }
+    .can { gap: 1rem; }
+    .can li, .can button { display: block; }
+    .can li { align-self: start; }
+    .can i { display: block; margin-bottom: .375rem; }
+    .can span span { display: none; }
+    .can b { font-size: .875rem; line-height: 1.3; white-space: normal; }
+    .detail { justify-content: center; }
+  }
+  @media (max-width: 34rem) {
+    :root { --draw: clamp(14rem, min(100dvh - 34rem, (100vw - 11.5rem) * 1.4667), 36rem); }
+    header { gap: .625rem; padding: .5rem 1.25rem; }
+    header .plain { min-width: 2rem; padding: 0 .125rem; }
+    .second { min-height: 2.75rem; }
+    .long { display: none; }
+    .short { display: inline; }
+    .can { grid-template-columns: auto; justify-content: start; gap: 0; padding-inline: 1.25rem; }
+    .can i { display: none; }
+    .can button { min-height: 1.875rem; }
+    .can b { white-space: nowrap; font-size: .9375rem; }
+    .hero { padding-inline: 1.25rem; }
+    h1 { font-size: 1.625rem; }
+    .lead { margin-bottom: 1rem; }
+    .detail { gap: .75rem; }
+    .key { width: 8rem; white-space: nowrap; }
+    .try h3 { font-size: 1rem; }
+    .key .more { display: none; }
+    .main { min-height: 2.75rem; }
+  }
+  /* On a phone the list and the example take turns. */
+  @media (max-width: 44rem), (max-height: 32rem) {
+    #features { width: 100%; height: 100dvh; max-width: none; margin: 0; padding: 1rem 1.25rem; border: 0; border-radius: 0; }
+    .split { grid-template-columns: minmax(0, 1fr); }
+    #features header h2 { font-size: 1.0625rem; white-space: nowrap; }
+    .try, .trying .groups { display: none; }
+    .trying .try { display: flex; }
+    #back { display: block; align-self: flex-start; min-height: 2.75rem; padding: 0; color: var(--blue); }
+    .groups button { min-height: 2.75rem; }
+    .tools fieldset span { padding: .5rem .75rem; }
+    .check .picture { flex-direction: column; }
+    .check .picture svg + svg { flex: 0 0 26%; border-left: 0; border-top: 1px solid var(--hair); padding: .5rem 0 0; }
+  }
+  @media (max-width: 23rem) { header { gap: .375rem; padding-inline: 1rem; } header .brand { gap: .25rem; font-size: 1rem; } header .plain { font-size: .875rem; } header .brand img { width: 1.5rem; } }
+  /* A low phone: the three options stay in the list of features. */
+  @media (max-width: 34rem) and (max-height: 47rem) {
+    :root { --draw: clamp(9.5rem, min(100dvh - 28rem, (100vw - 11.5rem) * 1.4667), 34rem); }
+    /* The three headings are behind the button too. */
+    .can, .cut { display: none; }
+    .can { padding-bottom: .75rem; }
+  }
+  @media (max-height: 32rem) { #features { padding-block: .5rem; } .split { margin-block: 0; } .lead { margin-bottom: .75rem; } .can i, .can span span, .cut { display: none; } .can { padding-block: 0 .75rem; } }
+  @media (max-width: 56rem) and (orientation: landscape) {
+    :root { --draw: clamp(12rem, calc(100dvh - 9.5rem), 36rem); }
+    .hero { gap: 2rem; }
+    .key .more { display: none; }
+    .key { width: 8rem; }
+    .cut { padding-block: .25rem .5rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ring, .moves { transition: none; } }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- The English text is in the page itself, so a search engine can read it. gate.js swaps it for Dutch. -->
+    <div id="gate">
+      <header>
+        <span class="brand"><img src="/favicon.svg" alt="" width="24" height="24" />SectionDraw</span>
+        <button class="plain" id="lang" type="button"></button>
+        <button class="second login" type="button" data-login data-t="login">Log in</button>
+      </header>
+      <main class="hero">
+        <div class="text">
+          <h1 data-t="title">Construction details everyone can read</h1>
+          <p class="lead" data-t="lead">Draw a detail in your browser, with real materials, labels and dimensions. Then print it to scale.</p>
+          <div class="actions"><button class="main" type="button" id="showSignup" aria-haspopup="dialog" data-t="create">Create a free account</button><button class="second" type="button" id="showFeatures" aria-haspopup="dialog" data-t="features">Features</button></div>
+          <p class="under"><span data-t="about">SectionDraw is a drawing tool for architects. It is still in development.</span> <span data-t="have">Have an access code?</span> <button type="button" data-login data-t="login">Log in</button></p>
+        </div>
+        <figure class="detail">
+          <div class="drawing"><img src="/start/detail.png" width="1245" height="1826" id="drawing" alt="Section through a window head in a cavity wall, drawn in SectionDraw, with six numbered parts." /></div>
+          <ol class="key" id="key"><li><b>1</b><span><b>Cavity wall</b><span class=more><br>brick 100, cavity 40, insulation 160, inner leaf 150, plaster 10 mm</span></span></li><li><b>2</b><span><b>Cavity tray</b><span class=more><br>damp-proof course</span></span></li><li><b>3</b><span><b>Concrete lintel</b></span></li><li><b>4</b><span><b>Steel lintel</b><span class=more><br>angle</span></span></li><li><b>5</b><span><b>Window frame</b><span class=more><br>timber</span></span></li><li><b>6</b><span><b>Window lining</b><span class=more><br>MDF, 18 mm</span></span></li></ol>
+        </figure>
+      </main>
+      <ul class="can" id="can"><li><button type="button" aria-haspopup="dialog" data-feature="library"><i class="window"></i><span><b>Place parts, not lines</b><span>Brick, insulation and windows.</span></span></button></li><li><button type="button" aria-haspopup="dialog" data-feature="trace"><i class="trace"></i><span><b>Use your own drawing</b><span>Put a DWG or PDF underneath.</span></span></button></li><li><button type="button" aria-haspopup="dialog" data-feature="print"><i class="sheet"></i><span><b>Print it to scale</b><span>With your own title block.</span></span></button></li></ul>
+      <div class="cut" aria-hidden="true"><img src="/favicon.svg" alt="" /></div>
+      <dialog id="access" aria-labelledby="accessTitle">
+        <form novalidate>
+          <h2 id="accessTitle" data-t="login">Log in</h2>
+          <p data-t="intro">For now you log in with an access code.</p>
+          <label for="code" data-t="label">Access code</label>
+          <input id="code" type="password" autocomplete="current-password" aria-describedby="gate-error" />
+          <p class="error" id="gate-error" role="alert"></p>
+          <button class="main" type="submit" id="send" data-t="open">Log in</button>
+          <div class="row"><button class="plain" type="button" id="closeAccess" data-t="close">Close</button></div>
+        </form>
+      </dialog>
+      <dialog id="signup" aria-labelledby="signupTitle">
+        <h2 id="signupTitle" tabindex="-1" data-t="create">Create a free account</h2>
+        <p data-t="notYet">You cannot create an account yet, because SectionDraw is still in development. You can already try the features.</p>
+        <button class="main" type="button" id="signupFeatures" data-t="tryFeatures">Try the features</button>
+        <div class="row"><button class="plain" type="button" id="signupLogin" data-t="haveCode">I have an access code</button><button class="plain" type="button" id="closeSignup" data-t="close">Close</button></div>
+      </dialog>
+      <dialog id="features" aria-labelledby="featuresTitle">
+        <header><h2 id="featuresTitle" tabindex="-1" data-t="featuresTitle">What you can do with SectionDraw</h2><button class="plain" type="button" id="closeFeatures" data-t="close">Close</button></header>
+        <div class="split">
+          <nav class="groups" id="groups" aria-labelledby="featuresTitle"></nav>
+          <div class="try">
+            <button class="plain" type="button" id="back"><span aria-hidden="true">‹ </span><span data-t="back">All features</span></button>
+            <h3 id="tryTitle"></h3>
+            <p id="tryWhat"></p>
+            <div class="demo" id="demo"></div>
+          </div>
+        </div>
+      </dialog>
+    </div>
+    <script type="module">// The start screen. The app itself is encrypted with the access code, so without the code there is nothing to read.
+const LOCK = {"salt":"sEp/sQS6O1Dfh19QJZ6KCg==","rounds":600000,"check":{"iv":"Zt+Pn7sseSDR9Dq7","data":"UG0RkCqw2ySEWG0oc68+FM9e+Xc="},"files":[{"path":"assets/0-OvSWZVMl.bin","iv":"raBhzRmbDdi9TfnO","kind":"js"},{"path":"assets/1-nc3jIJiC.bin","iv":"b8WjzsE6CY+90wVO","kind":"css"}]}
+const TEXTS = {
+  en: {
+    other: "Nederlands",
+    features: "Features",
+    create: "Create a free account",
+    notYet: "You cannot create an account yet, because SectionDraw is still in development. You can already try the features.",
+    tryFeatures: "Try the features",
+    haveCode: "I have an access code",
+    featuresTitle: "What you can do with SectionDraw",
+    back: "All features",
+    failed: "The examples could not be loaded. Close this window and try again.",
+    login: "Log in",
+    title: "Construction details everyone can read",
+    lead: "Draw a detail in your browser, with real materials, labels and dimensions. Then print it to scale.",
+    about: "SectionDraw is a drawing tool for architects. It is still in development.",
+    have: "Have an access code?",
+    alt: "Section through a window head in a cavity wall, drawn in SectionDraw, with six numbered parts.",
+    key: [["Cavity wall", "brick 100, cavity 40, insulation 160, inner leaf 150, plaster 10 mm"], ["Cavity tray", "damp-proof course"], ["Concrete lintel", ""], ["Steel lintel", "angle"], ["Window frame", "timber"], ["Window lining", "MDF, 18 mm"]],
+    heads: [["Place parts, not lines", "Brick, insulation and windows."], ["Use your own drawing", "Put a DWG or PDF underneath."], ["Print it to scale", "With your own title block."]],
+    close: "Close",
+    intro: "For now you log in with an access code.",
+    label: "Access code",
+    open: "Log in",
+    busy: "Opening…",
+    empty: "Enter your access code.",
+    wrong: "This code is not right. Check it and try again.",
+    broken: "The app could not be loaded. Reload the page and try again." },
+  nl: {
+    other: "English",
+    features: "Functies",
+    create: "Maak een gratis account",
+    notYet: "Je kunt nog geen account maken, want SectionDraw is nog in ontwikkeling. De functies kun je al wel proberen.",
+    tryFeatures: "Probeer de functies",
+    haveCode: "Ik heb een toegangscode",
+    featuresTitle: "Wat je met SectionDraw kunt doen",
+    back: "Alle functies",
+    failed: "De voorbeelden laden niet. Sluit dit venster en probeer het opnieuw.",
+    login: "Inloggen",
+    title: "Bouwdetails die iedereen kan lezen",
+    lead: "Teken een bouwdetail in je browser, met echte materialen, labels en maten. Print het daarna op schaal.",
+    about: "SectionDraw is een tekenprogramma voor architecten. Het is nog in ontwikkeling.",
+    have: "Heb je een toegangscode?",
+    alt: "Doorsnede van de bovenkant van een kozijn in een spouwmuur, getekend in SectionDraw, met zes genummerde onderdelen.",
+    key: [["Spouwmuur", "baksteen 100, spouw 40, isolatie 160, binnenblad 150, stucwerk 10 mm"], ["Waterkering", "DPC-slabbe"], ["Betonnen latei", ""], ["Stalen latei", ""], ["Houten kozijn", ""], ["Aftimmering", "mdf, 18 mm"]],
+    heads: [["Plaats onderdelen, geen lijnen", "Baksteen, isolatie en kozijnen."], ["Gebruik je eigen tekening", "Leg een DWG of PDF eronder."], ["Print op schaal", "Met je eigen titelblok."]],
+    close: "Sluiten",
+    intro: "Voorlopig log je in met een toegangscode.",
+    label: "Toegangscode",
+    open: "Inloggen",
+    busy: "Bezig met openen…",
+    empty: "Vul je toegangscode in.",
+    wrong: "Deze code klopt niet. Controleer hem en probeer het opnieuw.",
+    broken: "De app kon niet worden geladen. Laad de pagina opnieuw en probeer het nog eens." },
+}
+const KEPT = 'sectiondraw.access'
+const RENEWED = 'sectiondraw.renewed'
+const $ = (id) => document.getElementById(id)
+const gate = $('gate')
+const input = $('code')
+const button = $('send')
+const error = $('gate-error')
+const ask = new URLSearchParams(location.search)
+const bytes = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0))
+let lang = (ask.get('lang') ?? navigator.language).toLowerCase().startsWith('nl') ? 'nl' : 'en'
+
+async function keyOf(code) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(code.trim()), 'PBKDF2', false, ['deriveBits'])
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(LOCK.salt), iterations: LOCK.rounds }, base, 256))
+}
+
+/** Throws when the key is wrong: the check value does not decrypt. */
+async function open(raw) {
+  const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt'])
+  const read = async (iv, data) => new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(iv) }, key, data))
+  await read(LOCK.check.iv, bytes(LOCK.check.data))
+  const files = await Promise.all(LOCK.files.map(async (f) => {
+    const answer = await fetch(f.path)
+    if (!answer.ok) throw new Error('load')
+    return { ...f, text: await read(f.iv, await answer.arrayBuffer()) }
+  }))
+  try { sessionStorage.removeItem(RENEWED) } catch { /* private window */ }
+  document.getElementById('gate-style').remove()
+  gate.remove()
+  for (const f of files.filter((f) => f.kind === 'css')) document.head.append(Object.assign(document.createElement('style'), { textContent: f.text }))
+  for (const f of files.filter((f) => f.kind === 'js')) await import(URL.createObjectURL(new Blob([f.text], { type: 'text/javascript' })))
+}
+
+/** A page that the browser kept from before an update asks for files that are gone. Gets the page anew, once; false when that was already tried. */
+async function renew(e) {
+  if (e?.message !== 'load') return false
+  try {
+    if (sessionStorage.getItem(RENEWED)) return false
+    sessionStorage.setItem(RENEWED, '1')
+    await fetch(location.href, { cache: 'reload' })
+  } catch { return false }
+  location.reload()
+  return true
+}
+
+// Where the numbers and the sizes are in the drawing, in percent.
+const SPOTS = [[97.3, 31.3], [2.5, 74.5], [97.3, 68.4], [2.8, 79.3], [2.6, 84.3], [72, 82.2]]
+const DIMS = [['460', 50.3, 5.9], ['100', 16.2, 13.6], ['40', 29.4, 13.6], ['160', 48.5, 13.6], ['150', 77.9, 13.6], ['10', 93.4, 13.6]]
+const spot = (kind, text, x, y) => { const s = Object.assign(document.createElement('span'), { className: kind, textContent: text }); s.setAttribute('aria-hidden', 'true'); s.style.left = `${x}%`; s.style.top = `${y}%`; gate.querySelector('.drawing').append(s); return s }
+const rings = SPOTS.map(([x, y], i) => spot('ring', i + 1, x, y))
+DIMS.forEach(([text, x, y]) => spot('dim', text, x, y))
+const rows = [...$('key').children]
+const mark = (i) => [rings, rows].forEach((list) => list.forEach((e, n) => e.classList.toggle('on', n === i)))
+rows.forEach((row, i) => { row.onmouseenter = row.onclick = () => mark(i); row.onmouseleave = () => mark(-1) })
+
+function show() {
+  const t = TEXTS[lang]
+  document.documentElement.lang = lang
+  gate.querySelectorAll('[data-t]').forEach((e) => { e.textContent = t[e.dataset.t] })
+  $('lang').innerHTML = `<span class="long">${t.other}</span><span class="short" aria-hidden="true">${lang === 'nl' ? 'EN' : 'NL'}</span>`
+  $('lang').setAttribute('aria-label', t.other)
+  $('lang').lang = lang === 'nl' ? 'en' : 'nl'
+  $('drawing').alt = t.alt
+  rows.forEach((row, i) => {
+    const [name, more] = t.key[i], words = row.lastElementChild, b = document.createElement('b')
+    b.textContent = name
+    words.replaceChildren(b)
+    if (more) { const m = document.createElement('span'); m.className = 'more'; m.append(document.createElement('br'), more); words.append(m) }
+  })
+  ;[...$('can').children].forEach((li, i) => { li.querySelector('b').textContent = t.heads[i][0]; li.querySelector('span span').textContent = t.heads[i][1] })
+}
+
+// The examples are only loaded when someone asks for them, so the start screen stays fast.
+const phone = matchMedia('(max-width: 44rem), (max-height: 32rem)')
+const load = (src) => new Promise((done, fail) => document.head.append(Object.assign(document.createElement('script'), { src, onload: done, onerror: fail })))
+let examples
+function showFeature(id) {
+  const at = lang === 'nl' ? 1 : 0, f = FEATURES.flatMap((g) => g.items).find((o) => o.id === id)
+  $('groups').querySelectorAll('button').forEach((b) => { if (b.dataset.id === id) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current') })
+  $('tryTitle').textContent = f.name[at]
+  $('tryWhat').textContent = f.what[at]
+  $('demo').className = `demo ${id}`
+  $('demo').replaceChildren(...DEMOS[id]())
+  $('features').classList.add('trying')
+}
+async function openFeatures(id) {
+  $('features').showModal()
+  $('featuresTitle').focus()
+  try { await (examples ??= Promise.all([load('/start/functies.js'), load('/start/tekeningen.js')])) } catch {
+    examples = undefined
+    $('tryTitle').textContent = TEXTS[lang].failed
+    $('features').classList.add('trying')
+    return
+  }
+  // functies.js reads the language from here.
+  globalThis.lang = lang
+  const at = lang === 'nl' ? 1 : 0, make = (tag, text) => Object.assign(document.createElement(tag), { textContent: text ?? '' })
+  $('groups').replaceChildren(...FEATURES.map(({ group, items }) => {
+    const d = make('section'), u = make('ul')
+    u.append(...items.map((f) => { const li = make('li'), b = make('button', f.name[at]); b.type = 'button'; b.dataset.id = f.id; b.onclick = () => { showFeature(f.id); if (phone.matches) $('back').focus() }; li.append(b); return li }))
+    d.append(make('h3', group[at]), u)
+    return d
+  }))
+  showFeature(id ?? 'trace')
+  // On a phone the list comes first, unless someone picked one feature.
+  if (!id) $('features').classList.toggle('trying', !phone.matches)
+}
+$('back').onclick = () => { $('features').classList.remove('trying'); $('groups').querySelector('[aria-current]')?.focus() }
+$('showFeatures').onclick = () => openFeatures()
+gate.querySelectorAll('[data-feature]').forEach((b) => { b.onclick = () => openFeatures(b.dataset.feature) })
+$('closeFeatures').onclick = () => $('features').close()
+$('lang').onclick = () => { lang = lang === 'nl' ? 'en' : 'nl'; show() }
+
+// The field only turns red when the code itself is wrong, not when the app did not load.
+const say = (text, code = true) => { error.textContent = text; if (text && code) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid') }
+const login = () => { say(''); $('access').showModal(); input.focus() }
+gate.querySelectorAll('[data-login]').forEach((b) => { b.onclick = login })
+// There are no accounts yet: the button says so, and leads on to the features or the access code.
+$('showSignup').onclick = () => { $('signup').showModal(); $('signupTitle').focus() }
+$('closeSignup').onclick = () => $('signup').close()
+$('signupFeatures').onclick = () => { $('signup').close(); openFeatures() }
+$('signupLogin').onclick = () => { $('signup').close(); login() }
+$('closeAccess').onclick = () => $('access').close()
+$('access').addEventListener('close', () => { input.value = '' })
+gate.querySelector('form').addEventListener('submit', async (e) => {
+  e.preventDefault()
+  const t = TEXTS[lang]
+  if (button.disabled) return
+  if (!input.value.trim()) { say(t.empty); input.focus(); return }
+  say('')
+  button.disabled = true
+  button.textContent = t.busy
+  const again = (text, code) => { say(text, code); button.disabled = false; button.textContent = t.open }
+  let raw
+  try {
+    raw = await keyOf(input.value)
+    const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt'])
+    await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(LOCK.check.iv) }, key, bytes(LOCK.check.data))
+  } catch {
+    again(t.wrong)
+    input.select()
+    return
+  }
+  try {
+    // Kept on this device, so the code is asked once. A new code makes this useless.
+    try { localStorage.setItem(KEPT, btoa(String.fromCharCode(...raw))) } catch { /* private window */ }
+    await open(raw)
+  } catch (e) {
+    if (!await renew(e)) again(t.broken, false)
+  }
+})
+
+// The lock needs a safe connection.
+if (!window.isSecureContext && location.protocol === 'http:') location.replace(`https://${location.host}${location.pathname}`)
+
+show()
+let kept = null
+try { kept = localStorage.getItem(KEPT) } catch { /* private window */ }
+if (kept && !ask.has('start')) open(bytes(kept)).catch(async (e) => {
+  if (await renew(e)) return
+  document.documentElement.classList.remove('opening')
+  // Only the files did not arrive, for example without a connection: the code is still right, so the login stays.
+  if (e?.message === 'load' || e instanceof TypeError) { login(); say(TEXTS[lang].broken, false); return }
+  try { localStorage.removeItem(KEPT) } catch { /* nothing */ }
+})
+</script>
+  </body>
+</html>
